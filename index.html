@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive loop challenge</title>
+
+<!-- Outfit font added -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --brand-green: #77a766;
+    --brand-cream: #f2f1e8;
+    --text-dark: #2c3e50;
+    --white: #ffffff;
+    --error: #e74c3c;
+}
+
+body {
+    font-family: 'Outfit', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--brand-cream);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* bubbles */
+.bubbles {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+.bubble {
+    position: absolute;
+    bottom: -100px;
+    border-radius: 50%;
+    opacity: 0.25;
+    animation: rise 12s infinite linear;
+}
+@keyframes rise {
+    to { transform: translateY(-110vh); }
+}
+
+/* card */
+.quiz-card {
+    position: relative;
+    z-index: 2;
+    background: var(--white);
+    width: 90%;
+    max-width: 550px;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(119, 167, 102, 0.2);
+    border-bottom: 8px solid var(--brand-green);
+}
+
+.step { display:none; }
+.step.active { display:block; }
+
+h2 { color: var(--brand-green); }
+
+.code-container {
+    background: #2d3436;
+    color: var(--brand-cream);
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.option-btn {
+    display:block;
+    width:100%;
+    margin:8px 0;
+    padding:12px;
+    border-radius:10px;
+    background: var(--brand-cream);
+    border:2px solid transparent;
+    cursor:pointer;
+}
+.option-btn:hover { border-color: var(--brand-green); }
+.option-btn.correct { background: var(--brand-green); color:white; }
+.option-btn.wrong { background: var(--error); color:white; }
+
+#feedback-area {
+    margin-top:15px;
+    padding:12px;
+    border-radius:8px;
+    display:none;
+    font-weight:bold;
+}
+
+.next-btn, .retry-btn {
+    margin-top:15px;
+    padding:10px 20px;
+    border:none;
+    border-radius:30px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.next-btn {
+    background: var(--brand-green);
+    color:white;
+    display:none;
+    float:right;
+}
+.retry-btn {
+    background:#ccc;
+    display:none;
+}
+
+/* confetti */
+.confetti {
+    position: fixed;
+    width: 6px;
+    height: 6px;
+    top: 0;
+    opacity: 0.8;
+    animation: fall 1.5s linear forwards;
+}
+@keyframes fall {
+    to { transform: translateY(100vh) rotate(360deg); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bubbles" id="bubbles"></div>
+
+<div class="quiz-card">
+
+<!-- q1 -->
+<div class="step active" id="s1">
+<h2>Iteration trace</h2>
+<p>What is the third number output by this loop?</p>
+<div class="code-container">
+FOR i = 1 TO 10<br>OUTPUT i * 5<br>NEXT i
+</div>
+<button class="option-btn" onclick="verify(1,'10',this)">10</button>
+<button class="option-btn" onclick="verify(1,'15',this)">15</button>
+<button class="option-btn" onclick="verify(1,'20',this)">20</button>
+</div>
+
+<!-- q2 -->
+<div class="step" id="s2">
+<h2>Flowchart logic</h2>
+<p>Where should the increment be placed in the loop?</p>
+<button class="option-btn" onclick="verify(2,'A',this)">Before the loop</button>
+<button class="option-btn" onclick="verify(2,'B',this)">Inside the loop</button>
+<button class="option-btn" onclick="verify(2,'C',this)">After the loop</button>
+</div>
+
+<!-- q3 -->
+<div class="step" id="s3">
+<h2>Loop boundaries</h2>
+<p>How many iterations occur in FOR x = 0 TO 5?</p>
+<button class="option-btn" onclick="verify(3,'5',this)">5</button>
+<button class="option-btn" onclick="verify(3,'6',this)">6</button>
+<button class="option-btn" onclick="verify(3,'4',this)">4</button>
+</div>
+
+<!-- q4 -->
+<div class="step" id="s4">
+<h2>Loop output</h2>
+<p>What values are printed?</p>
+<div class="code-container">
+FOR i = 2 TO 4<br>OUTPUT i<br>NEXT i
+</div>
+<button class="option-btn" onclick="verify(4,'2,3,4',this)">2, 3, 4</button>
+<button class="option-btn" onclick="verify(4,'1,2,3',this)">1, 2, 3</button>
+<button class="option-btn" onclick="verify(4,'2,3',this)">2, 3</button>
+</div>
+
+<!-- q5 -->
+<div class="step" id="s5">
+<h2>Loop understanding</h2>
+<p>What does NEXT i do?</p>
+<button class="option-btn" onclick="verify(5,'A',this)">Stops the loop</button>
+<button class="option-btn" onclick="verify(5,'B',this)">Increases i</button>
+<button class="option-btn" onclick="verify(5,'C',this)">Prints a value</button>
+</div>
+
+<div id="feedback-area"></div>
+
+<button class="retry-btn" id="retryBtn" onclick="retry()">Retry</button>
+<button class="next-btn" id="nextBtn" onclick="moveNext()">Next</button>
+
+<!-- result -->
+<div class="step" id="s6">
+<h2>Result</h2>
+<p id="scoreSummary"></p>
+<button class="option-btn" onclick="restartQuiz()" style="text-align:center;">Restart</button>
+</div>
+
+</div>
+
+<script>
+
+/* bubbles */
+const bubbleContainer = document.getElementById("bubbles");
+for(let i=0;i<20;i++){
+let b=document.createElement("div");
+b.className="bubble";
+b.style.left=Math.random()*100+"%";
+b.style.width=b.style.height=(20+Math.random()*40)+"px";
+b.style.background=["#77a766","#ffd54f","#90caf9","#f48fb1"][Math.floor(Math.random()*4)];
+b.style.animationDuration=(6+Math.random()*6)+"s";
+bubbleContainer.appendChild(b);
+}
+
+/* confetti */
+function confettiBurst(){
+for(let i=0;i<20;i++){
+let c=document.createElement("div");
+c.className="confetti";
+c.style.left=Math.random()*100+"%";
+c.style.background=["#77a766","#ffd54f","#90caf9","#f48fb1"][Math.floor(Math.random()*4)];
+document.body.appendChild(c);
+setTimeout(()=>c.remove(),1500);
+}
+}
+
+/* logic */
+let currentStep = 1;
+let score = 0;
+
+const answers = {1:'15',2:'B',3:'6',4:'2,3,4',5:'B'};
+
+const explain = {
+1:"The outputs are 5, 10, and 15, so the third value is 15.",
+2:"The increment must be inside the loop so the counter updates each time.",
+3:"The loop runs from 0 to 5 inclusive, giving 6 iterations.",
+4:"The loop starts at 2 and ends at 4, so it prints 2, 3, and 4.",
+5:"NEXT i increases the value of i for the next iteration."
+};
+
+function verify(q,choice,btn){
+
+let correct = choice === answers[q];
+
+let options = document.querySelector('#s'+currentStep).querySelectorAll('.option-btn');
+options.forEach(b=>b.disabled=true);
+
+let fb = document.getElementById('feedback-area');
+fb.style.display='block';
+
+if(correct){
+score++;
+btn.classList.add('correct');
+fb.innerHTML="Correct. "+explain[q];
+confettiBurst();
+
+document.getElementById('nextBtn').style.display='inline-block';
+document.getElementById('retryBtn').style.display='none';
+
+}else{
+btn.classList.add('wrong');
+fb.innerHTML="Incorrect. "+explain[q];
+
+document.getElementById('retryBtn').style.display='inline-block';
+document.getElementById('nextBtn').style.display='none';
+}
+}
+
+function retry(){
+let options = document.querySelector('#s'+currentStep).querySelectorAll('.option-btn');
+options.forEach(b=>{
+b.disabled=false;
+b.classList.remove('correct','wrong');
+});
+
+document.getElementById('feedback-area').style.display='none';
+document.getElementById('retryBtn').style.display='none';
+}
+
+function moveNext(){
+
+document.getElementById('s'+currentStep).classList.remove('active');
+currentStep++;
+
+document.getElementById('s'+currentStep).classList.add('active');
+
+document.getElementById('feedback-area').style.display='none';
+document.getElementById('nextBtn').style.display='none';
+
+if(currentStep === 6){
+document.getElementById('scoreSummary').innerText = "Score: "+score+"/5";
+}
+}
+
+function restartQuiz(){
+currentStep = 1;
+score = 0;
+
+document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+document.getElementById('s1').classList.add('active');
+
+document.getElementById('feedback-area').style.display='none';
+document.getElementById('nextBtn').style.display='none';
+document.getElementById('retryBtn').style.display='none';
+
+document.querySelectorAll('.option-btn').forEach(b=>{
+b.disabled=false;
+b.classList.remove('correct','wrong');
+});
+}
+
+</script>
+
+</body>
+</html>
